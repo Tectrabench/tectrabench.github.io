@@ -1480,13 +1480,14 @@
         }
       },
       sightDownloadUrl: "", // Paste Cloudflare R2 signed .msi / .exe URL when ready
-      telemetryEndpoint: "https://tectrabench-telemetry.tectrabench.workers.dev/api/collect"
+      pulseEndpoint: "https://tectra-edge.tectrabench.workers.dev/v1/pulse",
+      pulseGifEndpoint: "https://tectra-edge.tectrabench.workers.dev/v1/pulse.gif"
     };
 
     // =========================================================================
-    // FIRST-PARTY COOKIELESS TELEMETRY (Zero Cookies, Zero Ad Networks, Zero PII)
+    // FIRST-PARTY COOKIELESS EDGE PULSE (Zero Cookies, Zero Ad Networks, Zero PII)
     // =========================================================================
-    const TECTRA_TELEMETRY = (() => {
+    const TECTRA_PULSE = (() => {
       const IGNORE_KEY = "tectra_ignore_owner";
       try {
         const params = new URLSearchParams(window.location.search);
@@ -1514,15 +1515,44 @@
       const sid = (typeof crypto !== "undefined" && crypto.randomUUID)
         ? crypto.randomUUID().slice(0, 18)
         : Math.random().toString(36).slice(2, 14);
+      const inflightPixels = [];
 
       function isOwnerMuted() {
         try { return localStorage.getItem(IGNORE_KEY) === "1"; } catch (_) { return false; }
       }
 
-      function send(type, target = "", sec = 0) {
-        if (!TECTRA_CONFIG.telemetryEndpoint || isOwnerMuted()) return;
+      function sendGifFallback(evt) {
+        if (!TECTRA_CONFIG.pulseGifEndpoint) return;
+        try {
+          const q = new URLSearchParams({
+            t: evt.type,
+            g: evt.target || "",
+            s: evt.sid,
+            p: evt.path,
+            r: evt.ref,
+            us: evt.utm_source,
+            um: evt.utm_medium,
+            uc: evt.utm_campaign,
+            sec: String(evt.sec || 0),
+            _: Date.now().toString(36)
+          });
+          const img = new Image(1, 1);
+          inflightPixels.push(img);
+          const release = () => {
+            const idx = inflightPixels.indexOf(img);
+            if (idx !== -1) inflightPixels.splice(idx, 1);
+          };
+          img.onload = release;
+          img.onerror = release;
+          img.referrerPolicy = "no-referrer-when-downgrade";
+          img.src = TECTRA_CONFIG.pulseGifEndpoint + "?" + q.toString();
+        } catch (_) {}
+      }
+
+      function send(type, target = "", sec = 0, isPageExit = false) {
+        if (!TECTRA_CONFIG.pulseEndpoint || isOwnerMuted()) return;
         if (window.location.protocol !== "https:" && window.location.hostname !== "localhost") return;
-        const payload = JSON.stringify({
+        const evt = {
           type,
           target,
           sid,
@@ -1532,25 +1562,44 @@
           utm_medium: utmMedium,
           utm_campaign: utmCampaign,
           sec
-        });
+        };
+        const payload = JSON.stringify(evt);
+        if (isPageExit) {
+          try {
+            if (navigator.sendBeacon && navigator.sendBeacon(TECTRA_CONFIG.pulseEndpoint, payload)) {
+              return;
+            }
+          } catch (_) {}
+          sendGifFallback(evt);
+          return;
+        }
         try {
-          if (navigator.sendBeacon) {
-            navigator.sendBeacon(TECTRA_CONFIG.telemetryEndpoint, new Blob([payload], { type: "application/json" }));
-          } else {
-            fetch(TECTRA_CONFIG.telemetryEndpoint, {
+          if (typeof fetch === "function") {
+            fetch(TECTRA_CONFIG.pulseEndpoint, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
               body: payload,
+              mode: "cors",
+              credentials: "omit",
               keepalive: true
-            }).catch(() => {});
+            })
+              .then((res) => {
+                if (!res || !res.ok) sendGifFallback(evt);
+              })
+              .catch(() => {
+                sendGifFallback(evt);
+              });
+          } else {
+            sendGifFallback(evt);
           }
-        } catch (_) {}
+        } catch (_) {
+          sendGifFallback(evt);
+        }
       }
 
       return { send };
     })();
 
-    TECTRA_TELEMETRY.send("pageview");
+    TECTRA_PULSE.send("pageview");
 
     // Wire Free Scout download buttons if a direct R2 binary link is configured
     if (TECTRA_CONFIG.sightDownloadUrl) {
@@ -1600,7 +1649,7 @@
         btn.setAttribute("aria-selected", "true");
         const tabKey = btn.getAttribute("data-tab");
         renderTab(tabKey);
-        TECTRA_TELEMETRY.send("viewport_tab", tabKey);
+        TECTRA_PULSE.send("viewport_tab", tabKey);
       });
     });
     renderTab("slicing");
@@ -1617,14 +1666,14 @@
           const cats = (card.getAttribute("data-cat") || "").split(/\s+/);
           card.style.display = (target === "all" || cats.includes(target)) ? "flex" : "none";
         });
-        TECTRA_TELEMETRY.send("domain_filter", target);
+        TECTRA_PULSE.send("domain_filter", target);
       });
     });
 
     // CTA Conversion Click Tracking
     document.querySelectorAll("[data-cta]").forEach((el) => {
       el.addEventListener("click", () => {
-        TECTRA_TELEMETRY.send("cta_click", el.getAttribute("data-cta") || "");
+        TECTRA_PULSE.send("cta_click", el.getAttribute("data-cta") || "");
       });
     });
 
@@ -1635,28 +1684,34 @@
         entries.forEach((entry) => {
           if (entry.isIntersecting && entry.target.id && !seenSections.has(entry.target.id)) {
             seenSections.add(entry.target.id);
-            TECTRA_TELEMETRY.send("section_view", entry.target.id);
+            TECTRA_PULSE.send("section_view", entry.target.id);
           }
         });
       }, { threshold: 0.25 });
       document.querySelectorAll("section[id]").forEach((sec) => secObserver.observe(sec));
     }
 
-    // Active Engaged Read-Time Heartbeat on Tab Hide / Exit
+    // Active Engaged Read-Time Heartbeat on Tab Hide / Pagehide (iOS Safari + Desktop)
     let activeStartMs = Date.now();
     let accumulatedSec = 0;
     let exitSent = false;
+    function flushEngagedExit() {
+      if (exitSent) return;
+      const totalSec = accumulatedSec + Math.max(0, Math.round((Date.now() - activeStartMs) / 1000));
+      if (totalSec >= 3) {
+        exitSent = true;
+        TECTRA_PULSE.send("engaged_exit", "page", totalSec, true);
+      }
+    }
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
+        flushEngagedExit();
         accumulatedSec += Math.max(0, Math.round((Date.now() - activeStartMs) / 1000));
-        if (!exitSent && accumulatedSec >= 3) {
-          exitSent = true;
-          TECTRA_TELEMETRY.send("engaged_exit", "page", accumulatedSec);
-        }
       } else {
         activeStartMs = Date.now();
       }
     });
+    window.addEventListener("pagehide", flushEngagedExit);
 
     // 1-Click Copy Email helper
     const copyBtn = document.getElementById("copy-email-btn");
