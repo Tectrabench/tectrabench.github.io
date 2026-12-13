@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tectrabench — Pure-Rust 3D Geological Modeling &amp; Mine Engineering</title>
+  <meta name="description" content="Native, air-gapped 3D exploration, geological modeling, multi-element block estimation, and pit/quarry engineering desktop software built in pure Rust and wgpu." />
+  <meta name="theme-color" content="#13161B" />
+
+  <!-- Open Graph / Social / Accelerator Portal Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tectrabench.com/" />
+  <meta property="og:title" content="Tectrabench — Pure-Rust 3D Geoscience &amp; Mine Engineering" />
+  <meta property="og:description" content="Sub-second local GPU orebody-to-bench modeling, multi-element block estimation, and exact pit optimization in a single air-gapped native binary." />
+  <meta property="og:image" content="https://tectrabench.com/icon-512.png" />
+
+  <!-- Favicons (drop favicon.svg and icon-192.png into repo root; inline SVG fallback active automatically) -->
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2313161B'/%3E%3Cpath d='M12 16h40v10H37v22H27V26H12z' fill='%23D9771E'/%3E%3Cpath d='M16 30h11v6H16zm21 0h11v6H37z' fill='%237C8794' opacity='.55'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- Optional Google Fonts (gracefully falls back to system geometric sans & monospace offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Montserrat:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-canvas: #13161B;
+      --bg-surface: #1B2028;
+      --bg-elevated: #222934;
+      --bg-code: #0E1116;
+      --border-subtle: #2A3442;
+      --border-strong: #3A4759;
+      --accent: #D9771E;
+      --accent-hover: #EA882E;
+      --accent-soft: rgba(217, 119, 30, 0.14);
+      --text-primary: #F2F4F7;
+      --text-secondary: #C6CED8;
+      --text-muted: #8B96A5;
+      --ok-green: #3FB950;
+      --info-cyan: #58A6FF;
+      --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max-w: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg-canvas); color: var(--text-primary); }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(217, 119, 30, 0.09), transparent 42%),
+        linear-gradient(to bottom, rgba(42, 52, 66, 0.18) 1px, transparent 1px),
+        linear-gradient(to right, rgba(42, 52, 66, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+
+    /* Sticky Top Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(19, 22, 27, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 70px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-img {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+    .brand-fallback {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-wordmark {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .brand-wordmark span {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .version-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(217, 119, 30, 0.35);
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #111317;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .btn-outline {
+      background: rgba(27, 32, 40, 0.85);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 12.5px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 52px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: rgba(27, 32, 40, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent);
+      padding: 6px 12px;
+      border-radius: 4px;
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0 0 20px;
+      max-width: 920px;
+    }
+    .hero h1 .highlight {
+      color: var(--accent);
+    }
+    .hero-lead {
+      font-size: clamp(16px, 1.9vw, 19px);
+      color: var(--text-secondary);
+      max-width: 800px;
+      margin: 0 0 30px;
+      font-weight: 500;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+
+    /* 4-Column Telemetry Strip */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .telemetry-card {
+      background: rgba(27, 32, 40, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-top: 2px solid var(--accent);
+      border-radius: 6px;
+      padding: 18px 20px;
+    }
+    .telemetry-metric {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .telemetry-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Section Headers */
+    section {
+      padding: 64px 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+    }
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 15.5px;
+      max-width: 760px;
+      margin: 0 0 32px;
+    }
+
+    /* Viewport Showcase */
+    .viewport-shell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+    }
+    .viewport-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--bg-code);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .vp-tab {
+      flex: 1 1 240px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-right: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 14px 18px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .vp-tab:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .vp-tab.active {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border-bottom-color: var(--accent);
+    }
+    .viewport-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      max-height: 540px;
+      width: 100%;
+      background: #0D1015;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .viewport-stage iframe,
+    .viewport-stage video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .vp-hud-top {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: rgba(14, 17, 22, 0.88);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 4px;
+    }
+    .hud-chip strong { color: var(--ok-green); }
+    .viewport-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--bg-code);
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 6-Card Architecture Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card:hover {
+      border-color: var(--border-strong);
+    }
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: 0.06em;
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 17.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .card p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .card-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Numerical Parity Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+    th {
+      background: var(--bg-code);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    td {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    td strong { color: var(--text-primary); }
+    .mono-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--info-cyan);
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.28);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Two-Column Split (Sight vs Pro & Pilot Tracks) */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+    .tier-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 28px;
+    }
+    .tier-card.featured {
+      border-color: var(--accent);
+      box-shadow: inset 0 3px 0 var(--accent);
+    }
+    .tier-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .tier-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .tier-price {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 24px;
+    }
+    .feature-list li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .feature-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    /* Trust Banner */
+    .trust-bar {
+      margin-top: 22px;
+      padding: 16px 20px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .trust-bar span strong { color: var(--ok-green); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-code);
+      padding: 48px 0 56px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+    .footer-entity {
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    .footer-entity strong { color: var(--text-primary); }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .footer-links a:hover { color: var(--accent); }
+    .qp-notice {
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 960px) {
+      .telemetry-strip { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 560px) {
+      .telemetry-strip { grid-template-columns: 1fr; }
+      .hero { padding: 48px 0 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand" aria-label="Tectrabench Home">
+        <!-- Automatically uses tectrabench-header-transparent.svg once dropped into repo root; clean vector fallback otherwise -->
+        <img
+          src="./tectrabench-header-transparent.svg"
+          alt="Tectrabench"
+          class="brand-img"
+          onerror="this.style.display='none'; document.getElementById('brand-fallback').style.display='inline-flex';"
+        />
+        <span id="brand-fallback" class="brand-fallback" style="display:none;">
+          <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="10" fill="#1B2028" stroke="#2A3442" stroke-width="2" />
+            <path d="M12 15h40v10H37v24H27V25H12z" fill="#D9771E" />
+            <path d="M15 29h10v6H15zm24 0h10v6H39z" fill="#8B96A5" opacity="0.55" />
+          </svg>
+          <span class="brand-wordmark">Tectra<span>bench</span></span>
+        </span>
+        <span class="version-pill">v0.1 BETA // Q1 2027</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#viewport">60-FPS Engine</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#benchmarks">Math Parity</a>
+        <a href="#licensing">Sight &amp; Licensing</a>
+        <a href="#pilot">Pilots &amp; Trials</a>
+      </nav>
+
+      <a href="#pilot" class="btn btn-primary btn-sm">Request Pilot / Trial</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <div class="hero">
+      <div class="container">
+        <div class="eyebrow">Pure-Rust + wgpu Desktop Engine &bull; 100% Air-Gapped &bull; Zero Cloud Telemetry</div>
+        <h1>Sub-Second 3D Orebody-to-Bench Engineering. <span class="highlight">Zero Cloud Lock-In.</span></h1>
+        <p class="hero-lead">
+          Tectrabench unifies drillhole QA/QC, 3D geological modeling, multi-element block estimation, exact pit &amp; quarry optimization, and bench earthworks inside one memory-safe native binary (&lt;100&nbsp;MB) for Windows and macOS.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#pilot" class="btn btn-primary">Request Q1 2027 Pilot or Enterprise Data Trial</a>
+          <a id="sight-hero-btn" href="#licensing" class="btn btn-outline">Tectrabench Sight (Free 3D Viewer)</a>
+          <a href="#benchmarks" class="btn btn-outline">Inspect Open Math Parity</a>
+        </div>
+
+        <div class="telemetry-strip">
+          <div class="telemetry-card">
+            <div class="telemetry-metric">0 Bytes Outbound</div>
+            <div class="telemetry-label">100% local offline compute built for remote exploration camps &amp; restricted mine networks.</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="telemetry-metric">Pure Rust + wgpu</div>
+            <div class="telemetry-label">DirectX 12, Vulkan &amp; Metal GPU acceleration with compile-time memory safety.</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="telemetry-metric">Unified .tbench Graph</div>
+            <div class="telemetry-label">Replaces brittle CSV &rarr; Modeler &rarr; OMF &rarr; Optimizer &rarr; CAD DXF multi-tool handoffs.</div>
+          </div>
+          <div class="telemetry-card">
+            <div class="telemetry-metric">SHA-256 Audit Logs</div>
+            <div class="telemetry-label">Deterministic JSON parameter manifests + headless CLI for JORC &amp; S-K 1300 review.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 60-FPS Viewport & Demo Video Showcase -->
+    <section id="viewport">
+      <div class="container">
+        <div class="section-tag">// Real-Time GPU Compute &amp; Rendering</div>
+        <h2 class="section-title">Interactive 60+ FPS Subsurface-to-Bench Workflows</h2>
+        <p class="section-desc">
+          Engineered from first principles without legacy .NET runtimes, browser wrappers, or cloud round-trips. Switch workflows below to inspect the core v0.1 GPU pipelines.
+        </p>
+
+        <div class="viewport-shell">
+          <div class="viewport-tabs" role="tablist">
+            <button class="vp-tab active" role="tab" aria-selected="true" data-tab="slicing">
+              01 // 3D Drillholes &amp; Section Slicing
+            </button>
+            <button class="vp-tab" role="tab" aria-selected="false" data-tab="voxels">
+              02 // Multi-Element Block Grids &amp; Blending
+            </button>
+            <button class="vp-tab" role="tab" aria-selected="false" data-tab="earthworks">
+              03 // Pit Shells &amp; Drill-Pad Cut/Fill
+            </button>
+          </div>
+
+          <div class="viewport-stage" id="viewport-stage">
+            <!-- Populated dynamically by TECTRA_CONFIG (YouTube embed, R2 MP4, or crisp schematic HUD preview) -->
+          </div>
+
+          <div class="viewport-footer">
+            <span id="vp-caption-title">01 // Minimum-Curvature Desurveying &amp; Arbitrary-Azimuth 3D Section Clipping</span>
+            <span id="vp-caption-stats">Pipeline: wgpu (DX12 / Vulkan / Metal) &bull; Workspace: .tbench</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Architecture Grid -->
+    <section id="architecture">
+      <div class="container">
+        <div class="section-tag">// Unified Spatial Architecture</div>
+        <h2 class="section-title">One Deterministic Engine From First Collar to Ultimate Pit</h2>
+        <p class="section-desc">
+          When infill core or blast-hole assays arrive, legacy workflows force geologists and mining engineers across four incompatible file formats. Tectrabench updates trajectories, block grades, and bench designs inside a single spatial graph.
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <div>
+              <div class="card-index">MODULE 01 // DRILLHOLE QA/QC</div>
+              <h3>Desurveying &amp; Compositing</h3>
+              <p>Automated collar, survey, lithology, and assay validation—catching overlapping intervals, collar gaps, and dogleg anomalies prior to spherical-arc minimum-curvature 3D desurveying.</p>
+            </div>
+            <div class="card-meta">Inputs: Validated CSV / ODBC &bull; Length-Weighted Composites</div>
+          </article>
+
+          <article class="card">
+            <div>
+              <div class="card-index">MODULE 02 // STRUCTURAL &amp; DOMAINS</div>
+              <h3>3D Surfaces &amp; Section Slicing</h3>
+              <p>Construct stratigraphic horizons, fault blocks, and domain wireframes from surface contacts, DEMs, and downhole intercepts with instant arbitrary-plane clipping at 60+ FPS.</p>
+            </div>
+            <div class="card-meta">Manifold Mesh Checks &bull; Live Dip/Azimuth Slicer</div>
+          </article>
+
+          <article class="card">
+            <div>
+              <div class="card-index">MODULE 03 // RESOURCE ESTIMATION</div>
+              <h3>Multi-Element Block &amp; Impurity Grids</h3>
+              <p>GPU-accelerated sub-blocked and regular voxel models tracking primary commodities alongside deleterious impurities and stoichiometric industrial ratios across millions of cells.</p>
+            </div>
+            <div class="card-meta">Cu / Au / Li / Fe + SiO2, Al2O3, P, CaCO3, MgCO3</div>
+          </article>
+
+          <article class="card">
+            <div>
+              <div class="card-index">MODULE 04 // MINE &amp; QUARRY DESIGN</div>
+              <h3>Exact Pit Optimization &amp; Ramps</h3>
+              <p>High-speed Pseudoflow maximum-flow closure solver generating nested revenue-factor shells, phase pushbacks, bench crests/toes, and haul ramp strings in seconds on workstation hardware.</p>
+            </div>
+            <div class="card-meta">Slope-Sector Precedence &bull; Nested NPV Shells</div>
+          </article>
+
+          <article class="card">
+            <div>
+              <div class="card-index">MODULE 05 // FIELD &amp; UPSTREAM WEDGE</div>
+              <h3>Claim Grids &amp; Pad Cut/Fill Earthworks</h3>
+              <p>Generate public-land claim blocks, ingest high-resolution drone/LiDAR GeoTIFF and LAS terrain models, and compute mass-balanced drill-pad and access-bench cut/fill volumes.</p>
+            </div>
+            <div class="card-meta">GeoTIFF / LAS DEMs &bull; Prismoidal &amp; TIN Volumes</div>
+          </article>
+
+          <article class="card">
+            <div>
+              <div class="card-index">MODULE 06 // AUTOMATION &amp; OPEN I/O</div>
+              <h3>Headless Batch CLI &amp; Bilateral CAD/GIS</h3>
+              <p>Execute thousands of stochastic orebody and economic sensitivity realizations via headless CLI, with zero-lock-in bilateral exchange across industry-standard spatial formats.</p>
+            </div>
+            <div class="card-meta">DXF 3D Meshes/Strings &bull; SHP / GPKG &bull; JSON Audit Logs</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open Numerical Parity Benchmarks -->
+    <section id="benchmarks">
+      <div class="container">
+        <div class="section-tag">// First-Principles Verification</div>
+        <h2 class="section-title">Open Numerical Parity Against Public Reference Datasets</h2>
+        <p class="section-desc">
+          Competent and Qualified Persons cannot sign off on black-box heuristics. Every core solver in Tectrabench is benchmarked against open, reproducible geoscientific and operations-research reference problems.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Computational Domain</th>
+                <th>Public Reference Dataset</th>
+                <th>Verification Method &amp; Tolerance Target</th>
+                <th>Audit Artifact</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>3D Drillhole Desurveying &amp; Compositing</strong></td>
+                <td>USGS &amp; Nevada Bureau of Mines and Geology (NBMG) public drillhole records</td>
+                <td>Spherical-arc minimum-curvature XYZ coordinate comparison &amp; boundary-exact length-weighted assay compositing (<span class="mono-badge">&le; 1e-6 m delta</span>)</td>
+                <td>Deterministic CSV / JSON trajectory &amp; mass-balance report</td>
+              </tr>
+              <tr>
+                <td><strong>Ultimate Pit Limit &amp; Shell NPV</strong></td>
+                <td>MineLib canonical open-pit library (<strong>Newman1</strong>, <strong>KD</strong>, <strong>Marvin</strong>)</td>
+                <td>Exact Pseudoflow max-flow / min-cut closure verified against published optimal IP/LP objective values &amp; block extraction sets</td>
+                <td>Block-by-block extraction manifest &amp; cashflow schedule</td>
+              </tr>
+              <tr>
+                <td><strong>Surface &amp; Bench Cut/Fill Volumes</strong></td>
+                <td>Analytical prismoidal solids &amp; closed TIN terrain benchmarks</td>
+                <td>Watertight manifold closure verification and cut/fill volume conservation under swell/shrinkage factors</td>
+                <td>Bilateral 3D DXF triangulation + volume ledger</td>
+              </tr>
+              <tr>
+                <td><strong>Run-to-Run Determinism</strong></td>
+                <td>Full <code>.tbench</code> workspace regression suite</td>
+                <td>Fixed-seed, bit-reproducible parameter execution across Windows and macOS workstations (<span class="mono-badge">SHA-256 verified</span>)</td>
+                <td>Signed JSON run manifest for NI 43-101 / S-K 1300 / JORC QP check</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Single-Binary Sight + Offline Ed25519 Licensing -->
+    <section id="licensing">
+      <div class="container">
+        <div class="section-tag">// Zero-Dongle Deployment Architecture</div>
+        <h2 class="section-title">One Signed Binary: Free Data-Room Viewer by Default, Offline Key to Unlock</h2>
+        <p class="section-desc">
+          Stop paying thousands per seat just so an executive, client, regulator, or graduate lab can inspect a 3D deposit—and never lose field productivity to an expired cloud license token.
+        </p>
+
+        <div class="grid-2">
+          <div class="tier-card">
+            <div class="tier-header">
+              <h3 class="tier-title">Tectrabench Sight</h3>
+              <span class="tier-price">$0 FOREVER // UNLICENSED DEFAULT</span>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 14px; margin: 0;">
+              Install Tectrabench on any machine without a license file and it launches directly into unrestricted 3D Data-Room Viewer mode.
+            </p>
+            <ul class="feature-list">
+              <li>Open any <code>.tbench</code> workspace at 60+ FPS with zero account login or cloud check-in</li>
+              <li>Orbit, slice 3D drillholes and block voxels along any section plane, and measure bench geometry</li>
+              <li>Inspect downhole assay intervals, grade-tonnage curves, and <code>SHA-256</code> run manifests</li>
+              <li>Frictionless sharing across project partners, boardrooms, data rooms, and university labs</li>
+            </ul>
+            <a id="sight-card-btn" href="#pilot" class="btn btn-outline">Request v0.1 Sight Early-Access Build</a>
+          </div>
+
+          <div class="tier-card featured">
+            <div class="tier-header">
+              <h3 class="tier-title">Tectrabench Pro &amp; Enterprise</h3>
+              <span class="tier-price">OFFLINE Ed25519 .tblic KEY</span>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 14px; margin: 0;">
+              Drop a cryptographically signed <code>.tblic</code> key file onto the exact same binary to unlock the full modeling, estimation, and mine-design suite offline.
+            </p>
+            <ul class="feature-list">
+              <li>Full CSV/DXF/GIS/DEM ingestion, drillhole QA/QC, 3D domain modeling, and block estimation</li>
+              <li>Multi-element grade &amp; impurity blending, Pseudoflow pit shells, and drill-pad cut/fill earthworks</li>
+              <li>Headless CLI batch runner for multi-realization stochastic uncertainty &amp; enterprise data pipelines</li>
+              <li>Verified locally via embedded <code>Ed25519</code> public key—works indefinitely across air-gapped camps</li>
+            </ul>
+            <a href="#pilot" class="btn btn-primary">Apply for 90-Day Pilot License</a>
+          </div>
+        </div>
+
+        <div class="trust-bar">
+          <span>Windows Authenticode: <strong>Microsoft Azure Public Trust (Bear Peak Holdings LLC)</strong></span>
+          <span>Workspace / Key Extensions: <code>.tbench</code> &bull; <code>.tblic</code></span>
+          <span>License Hygiene: <strong>100% Permissive Dependencies (Zero LGPL/GPL)</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pilot & Enterprise Data Trial CTA -->
+    <section id="pilot">
+      <div class="container">
+        <div class="section-tag">// Q1 2027 Partner Onboarding &amp; MINEXCHANGE Denver</div>
+        <h2 class="section-title">Run Tectrabench on Your Own Drillhole &amp; Block Data</h2>
+        <p class="section-desc">
+          We are onboarding a focused cohort of exploration contractors, quarry operators, and major-miner orebody knowledge teams ahead of SME MINEXCHANGE 2027 in Denver, Colorado (Feb 28 &ndash; Mar 3, 2027).
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div>
+              <div class="card-index">TRACK A // EXPLORATION, CONSULTANCIES &amp; QUARRIES</div>
+              <h3>90-Day Design Partner Pilot</h3>
+              <p>
+                Built for turnkey exploration groups, resource geologists, and industrial mineral or aggregate quarry engineers looking to replace sluggish multi-vendor workflows with a fast, air-gapped desktop workstation suite.
+              </p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
+              <a
+                href="mailto:hello@tectrabench.com?subject=Tectrabench%20v0.1%2090-Day%20Design%20Partner%20Pilot&amp;body=Organization%3A%0APrimary%20Commodity%20%2F%20Deposit%20Type%3A%0ACurrent%20Modeling%20%2F%20CAD%20Workflow%3A%0ATarget%20Workstation%20OS%20(Windows%20%2F%20macOS)%3A"
+                class="btn btn-primary btn-sm"
+              >Request 90-Day Pilot Charter</a>
+              <a
+                href="mailto:hello@tectrabench.com?subject=MINEXCHANGE%202027%20Denver%20—%20Live%20Offline%20Tectrabench%20Demo&amp;body=Hi%20Tyler%2C%20let%27s%20book%20a%2020-minute%20live%20offline%20laptop%20demo%20in%20Denver%20during%20MINEXCHANGE%202027%20(Feb%2028%20-%20Mar%203)."
+                class="btn btn-outline btn-sm"
+              >Book MINEXCHANGE '27 Coffee Demo</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <div class="card-index">TRACK B // MAJOR PRODUCERS, R&amp;D &amp; ACADEMIC LABS</div>
+              <h3>Scoped 4-Month Enterprise Data Trial</h3>
+              <p>
+                Evaluate sub-second local GPU drillhole-to-block-to-pit iteration, multi-element deleterious impurity blending, and headless stochastic CLI execution against historical mine or exploration datasets inside your own secure network.
+              </p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
+              <a
+                href="mailto:hello@tectrabench.com?subject=Tectrabench%20Enterprise%20%2F%20Venture%20Data%20Trial%20Inquiry&amp;body=Organization%20%2F%20Team%3A%0ATrial%20Focus%20(Orebody%20Knowledge%20%2F%20Blending%20%2F%20Stochastic%20Pit%20CLI)%3A%0APreferred%20Follow-Up%20Window%3A"
+                class="btn btn-primary btn-sm"
+              >Propose Enterprise Data Trial</a>
+              <button type="button" id="copy-email-btn" class="btn btn-outline btn-sm">
+                Copy hello@tectrabench.com
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Corporate & Regulatory Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-entity">
+          <strong>Bear Peak Holdings LLC d/b/a Tectrabench</strong><br />
+          Registered Office: 19094 E Oberlin Dr, Aurora, CO 80013, USA<br />
+          Direct Inquiries &amp; Verification: <a href="mailto:hello@tectrabench.com" style="color:var(--accent);">hello@tectrabench.com</a>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/tectrabench" target="_blank" rel="noopener">GitHub</a>
+          <a href="#benchmarks">Numerical Parity</a>
+          <a href="#licensing">Tectrabench Sight</a>
+          <a href="mailto:hello@tectrabench.com">Contact</a>
+        </div>
+      </div>
+
+      <div class="qp-notice">
+        <strong>Data Sovereignty &amp; Regulatory Notice:</strong> Tectrabench executes 100% locally on user-controlled hardware and transmits zero customer project data or background telemetry. All geological models, resource estimates, pit optimizations, and volumetric outputs require independent verification and sign-off by a qualified professional (Competent Person / Qualified Person) prior to reliance in public technical disclosures under JORC, NI 43-101, or SEC Regulation S-K 1300. &copy; 2026&ndash;2027 Bear Peak Holdings LLC. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // TECTRABENCH SITE CONFIGURATION — Paste YouTube IDs or Cloudflare R2 URLs
+    // =========================================================================
+    const TECTRA_CONFIG = {
+      demoVideos: {
+        slicing: {
+          youtubeId: "", // e.g. "AbCdEf12345" once uploaded to Tectrabench YouTube
+          mp4Url: "",    // or direct Cloudflare R2 .mp4 URL
+          captionTitle: "01 // Minimum-Curvature Desurveying & Arbitrary-Azimuth 3D Section Clipping",
+          captionStats: "Pipeline: wgpu (DX12 / Vulkan / Metal) • Zero-Copy GPU Buffers • .tbench",
+          hudLeft: "WORKFLOW 01 // 3D DRILLHOLE QA/QC & SECTION SLICER",
+          hudRight: "wgpu • 60+ FPS TARGET • 100% OFFLINE",
+          svgDiagram: `
+            <svg viewBox="0 0 960 500" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="3D Drillhole Section Slicing Schematic">
+              <defs>
+                <linearGradient id="topoGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#222934" stop-opacity="0.7"/>
+                  <stop offset="100%" stop-color="#13161B" stop-opacity="0.95"/>
+                </linearGradient>
+              </defs>
+              <rect width="960" height="500" fill="#0D1015"/>
+              <!-- Isometric Reference Grid -->
+              <g stroke="#1E2633" stroke-width="1">
+                <line x1="120" y1="390" x2="480" y2="465"/><line x1="480" y1="465" x2="840" y2="375"/>
+                <line x1="120" y1="390" x2="460" y2="310"/><line x1="460" y1="310" x2="840" y2="375"/>
+                <line x1="290" y1="350" x2="660" y2="420"/><line x1="300" y1="427" x2="650" y2="342"/>
+                <line x1="120" y1="150" x2="120" y2="390"/><line x1="460" y1="95" x2="460" y2="310"/><line x1="840" y1="145" x2="840" y2="375"/>
+              </g>
+              <!-- Stratigraphic / Orebody Horizon Mesh -->
+              <polygon points="170,270 465,210 790,265 505,345" fill="rgba(217,119,30,0.14)" stroke="#D9771E" stroke-width="1.6"/>
+              <polygon points="210,320 475,265 755,315 495,390" fill="rgba(88,166,255,0.09)" stroke="#3A4759" stroke-width="1.2" stroke-dasharray="5,4"/>
+              <!-- Active Clipping Section Plane -->
+              <polygon points="330,115 645,175 645,425 330,365" fill="rgba(217,119,30,0.06)" stroke="#D9771E" stroke-width="2" stroke-dasharray="8,5"/>
+              <!-- Desurveyed Curved Drillhole Traces + High-Grade Assay Intervals -->
+              <g fill="none" stroke-linecap="round">
+                <path d="M250,145 Q262,255 292,368" stroke="#6E7B8B" stroke-width="3"/>
+                <path d="M265,235 Q273,275 283,315" stroke="#D9771E" stroke-width="6"/>
+                <path d="M385,130 Q402,245 432,382" stroke="#6E7B8B" stroke-width="3"/>
+                <path d="M398,212 Q408,262 420,310" stroke="#3FB950" stroke-width="6"/>
+                <path d="M515,142 Q530,255 556,390" stroke="#6E7B8B" stroke-width="3"/>
+                <path d="M527,225 Q536,272 546,320" stroke="#D9771E" stroke-width="6"/>
+                <path d="M645,160 Q655,265 674,375" stroke="#6E7B8B" stroke-width="3"/>
+                <path d="M654,242 Q660,278 667,312" stroke="#58A6FF" stroke-width="6"/>
+              </g>
+              <!-- Collar Markers -->
+              <g fill="#F2F4F7" stroke="#13161B" stroke-width="1.5">
+                <circle cx="250" cy="145" r="4.5"/><circle cx="385" cy="130" r="4.5"/>
+                <circle cx="515" cy="142" r="4.5"/><circle cx="645" cy="160" r="4.5"/>
+              </g>
+              <text x="342" y="138" fill="#D9771E" font-family="monospace" font-size="12" font-weight="bold">SECTION AZIMUTH 118.5° // ±12.5m WINDOW</text>
+              <text x="175" y="458" fill="#8B96A5" font-family="monospace" font-size="12">Spherical-Arc Minimum Curvature • Live Assay &amp; Lithology Interval Filtering</text>
+            </svg>`
+        },
+        voxels: {
+          youtubeId: "",
+          mp4Url: "",
+          captionTitle: "02 // Multi-Million-Voxel Block Estimation & Multi-Element Impurity Blending",
+          captionStats: "Primary Grade + Deleterious Cutoffs • GPU Compute Shaders • Sub-Second Filtering",
+          hudLeft: "WORKFLOW 02 // MULTI-ELEMENT BLOCK MODEL & BLENDING",
+          hudRight: "GPU VOXEL FILTER • ZERO CLOUD LATENCY",
+          svgDiagram: `
+            <svg viewBox="0 0 960 500" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Multi-Element Voxel Block Model Schematic">
+              <rect width="960" height="500" fill="#0D1015"/>
+              <g stroke="#1E2633" stroke-width="1">
+                <line x1="140" y1="395" x2="480" y2="465"/><line x1="480" y1="465" x2="820" y2="385"/>
+                <line x1="140" y1="395" x2="480" y2="320"/><line x1="480" y1="320" x2="820" y2="385"/>
+              </g>
+              <!-- Isometric Voxel Block Array -->
+              <g stroke="#13161B" stroke-width="1.4">
+                <rect x="310" y="250" width="54" height="36" fill="#2A3442"/>
+                <rect x="366" y="232" width="54" height="36" fill="#D9771E"/>
+                <rect x="422" y="214" width="54" height="36" fill="#EA882E"/>
+                <rect x="478" y="232" width="54" height="36" fill="#D9771E"/>
+                <rect x="534" y="250" width="54" height="36" fill="#3FB950"/>
+                <rect x="338" y="288" width="54" height="36" fill="#3FB950"/>
+                <rect x="394" y="270" width="54" height="36" fill="#EA882E"/>
+                <rect x="450" y="252" width="54" height="36" fill="#F59E0B"/>
+                <rect x="506" y="270" width="54" height="36" fill="#D9771E"/>
+                <rect x="562" y="288" width="54" height="36" fill="#2A3442"/>
+                <rect x="394" y="308" width="54" height="36" fill="#58A6FF"/>
+                <rect x="450" y="290" width="54" height="36" fill="#D9771E"/>
+                <rect x="506" y="308" width="54" height="36" fill="#3FB950"/>
+              </g>
+              <!-- Grade-Tonnage / Stoichiometric HUD Box -->
+              <rect x="615" y="130" width="275" height="145" rx="6" fill="#141922" stroke="#2A3442"/>
+              <text x="632" y="156" fill="#D9771E" font-family="monospace" font-size="12" font-weight="bold">LIVE CUTOFF &amp; BLEND LEDGER</text>
+              <text x="632" y="182" fill="#F2F4F7" font-family="monospace" font-size="12">Primary Cutoff : Dynamic Slider</text>
+              <text x="632" y="204" fill="#C6CED8" font-family="monospace" font-size="12">Impurity Cap   : SiO2 / Al2O3 / P</text>
+              <text x="632" y="226" fill="#3FB950" font-family="monospace" font-size="12">Recompute      : &lt; 16.6 ms (GPU)</text>
+              <text x="632" y="248" fill="#8B96A5" font-family="monospace" font-size="11">Deterministic Kriging / IDW Grid</text>
+              <text x="175" y="458" fill="#8B96A5" font-family="monospace" font-size="12">Multi-Element Grade &amp; Deleterious Impurity Filtering Across Multi-Million-Cell Grids</text>
+            </svg>`
+        },
+        earthworks: {
+          youtubeId: "",
+          mp4Url: "",
+          captionTitle: "03 // Pseudoflow Ultimate Pit Shells, Stepped Benches & Drill-Pad Cut/Fill",
+          captionStats: "MineLib-Verified Max-Flow Closure • GeoTIFF/LAS DEMs • Bilateral 3D DXF Export",
+          hudLeft: "WORKFLOW 03 // PIT OPTIMIZATION & PAD EARTHWORKS",
+          hudRight: "PSEUDOFLOW SOLVER • BILATERAL DXF",
+          svgDiagram: `
+            <svg viewBox="0 0 960 500" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Stepped Open-Pit Bench Optimization Schematic">
+              <rect width="960" height="500" fill="#0D1015"/>
+              <!-- Nested Stepped Pit Bench Contours -->
+              <g fill="none">
+                <ellipse cx="470" cy="255" rx="310" ry="145" stroke="#3A4759" stroke-width="1.6"/>
+                <ellipse cx="470" cy="262" rx="255" ry="118" stroke="#58A6FF" stroke-width="1.6" stroke-dasharray="6,4"/>
+                <ellipse cx="470" cy="270" rx="200" ry="92" stroke="#D9771E" stroke-width="2"/>
+                <ellipse cx="470" cy="278" rx="145" ry="66" stroke="#EA882E" stroke-width="2.2"/>
+                <ellipse cx="470" cy="286" rx="90" ry="40" fill="rgba(217,119,30,0.14)" stroke="#F59E0B" stroke-width="2.4"/>
+              </g>
+              <!-- Spiral Haul Ramp Trace -->
+              <path d="M780,255 C765,335 610,382 465,372 C345,364 265,318 282,265 C298,218 410,192 535,205 C615,214 642,258 560,292" fill="none" stroke="#3FB950" stroke-width="3.2"/>
+              <rect x="110" y="122" width="280" height="112" rx="6" fill="#141922" stroke="#2A3442"/>
+              <text x="128" y="148" fill="#D9771E" font-family="monospace" font-size="12" font-weight="bold">BENCH &amp; SHELL SOLVER</text>
+              <text x="128" y="172" fill="#F2F4F7" font-family="monospace" font-size="12">Closure   : Pseudoflow Max-Flow</text>
+              <text x="128" y="194" fill="#3FB950" font-family="monospace" font-size="12">Haul Ramp : 10.0% Max Grade</text>
+              <text x="128" y="216" fill="#8B96A5" font-family="monospace" font-size="11">Export    : 3D DXF Strings &amp; Mesh</text>
+              <text x="175" y="458" fill="#8B96A5" font-family="monospace" font-size="12">Nested Revenue-Factor Pit Shells, Spiral Ramp Geometry &amp; Balanced DEM Earthworks</text>
+            </svg>`
+        }
+      },
+      sightDownloadUrl: "" // Paste Cloudflare R2 signed .msi / .exe URL when ready
+    };
+
+    // Wire Sight download buttons if a direct R2 binary link is configured
+    if (TECTRA_CONFIG.sightDownloadUrl) {
+      ["sight-hero-btn", "sight-card-btn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.href = TECTRA_CONFIG.sightDownloadUrl;
+          el.textContent = "Download Tectrabench Sight (Windows x64)";
+        }
+      });
+    }
+
+    // Render active viewport tab (YouTube nocookie embed, R2 MP4, or crisp schematic fallback)
+    const stageEl = document.getElementById("viewport-stage");
+    const capTitleEl = document.getElementById("vp-caption-title");
+    const capStatsEl = document.getElementById("vp-caption-stats");
+    const tabs = document.querySelectorAll(".vp-tab");
+
+    function renderTab(key) {
+      const item = TECTRA_CONFIG.demoVideos[key];
+      if (!item) return;
+      capTitleEl.textContent = item.captionTitle;
+      capStatsEl.textContent = item.captionStats;
+
+      if (item.youtubeId) {
+        stageEl.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.youtubeId)}?rel=0&modestbranding=1" title="${item.captionTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      } else if (item.mp4Url) {
+        stageEl.innerHTML = `<video src="${item.mp4Url}" controls playsinline preload="metadata"></video>`;
+      } else {
+        stageEl.innerHTML = `
+          <div class="vp-hud-top">
+            <span class="hud-chip">${item.hudLeft}</span>
+            <span class="hud-chip"><strong>&bull;</strong> ${item.hudRight}</span>
+          </div>
+          ${item.svgDiagram}
+        `;
+      }
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabs.forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        renderTab(btn.getAttribute("data-tab"));
+      });
+    });
+    renderTab("slicing");
+
+    // 1-Click Copy Email helper
+    const copyBtn = document.getElementById("copy-email-btn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText("hello@tectrabench.com");
+          copyBtn.textContent = "Copied: hello@tectrabench.com";
+          setTimeout(() => { copyBtn.textContent = "Copy hello@tectrabench.com"; }, 2400);
+        } catch (_) {
+          window.location.href = "mailto:hello@tectrabench.com";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
