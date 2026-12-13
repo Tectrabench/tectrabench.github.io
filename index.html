@@ -701,7 +701,7 @@
         <a href="#pilot">Pilots</a>
       </nav>
 
-      <a href="#pilot" class="btn btn-primary btn-sm">Request Pilot / Trial</a>
+      <a href="#pilot" data-cta="nav_request_pilot" class="btn btn-primary btn-sm">Request Pilot / Trial</a>
     </div>
   </header>
 
@@ -716,10 +716,10 @@
         </p>
 
         <div class="hero-actions">
-          <a href="#pilot" class="btn btn-primary">Request Q1 2027 Pilot or Enterprise Data Trial</a>
-          <a id="sight-hero-btn" href="#licensing" class="btn btn-outline">Free Scout ($0) &amp; .edu Academic Editions</a>
-          <a href="#architecture" class="btn btn-outline">Explore All 10 Built Domains</a>
-          <a href="https://github.com/Tectrabench" target="_blank" rel="noopener" class="btn btn-outline">GitHub Organization</a>
+          <a href="#pilot" data-cta="hero_request_pilot" class="btn btn-primary">Request Q1 2027 Pilot or Enterprise Data Trial</a>
+          <a id="sight-hero-btn" href="#licensing" data-cta="hero_free_scout" class="btn btn-outline">Free Scout ($0) &amp; .edu Academic Editions</a>
+          <a href="#architecture" data-cta="hero_explore_domains" class="btn btn-outline">Explore All 10 Built Domains</a>
+          <a href="https://github.com/Tectrabench" target="_blank" rel="noopener" data-cta="hero_github_org" class="btn btn-outline">GitHub Organization</a>
         </div>
 
         <div class="telemetry-strip">
@@ -1096,7 +1096,7 @@
                 <li>Pairs with zero-install encrypted <code>.html</code> 3D Data Rooms for frictionless executive, JV partner, client &amp; regulator review</li>
               </ul>
             </div>
-            <a id="sight-card-btn" href="#pilot" class="btn btn-outline btn-sm">Request Free Scout Early-Access Build</a>
+            <a id="sight-card-btn" href="#pilot" data-cta="card_free_scout" class="btn btn-outline btn-sm">Request Free Scout Early-Access Build</a>
           </div>
 
           <div class="tier-card">
@@ -1114,7 +1114,7 @@
                 <li>Compiled export writers automatically stamp non-commercial academic attribution (not for statutory BLM/QP filing)</li>
               </ul>
             </div>
-            <a href="mailto:hello@tectrabench.com?subject=Tectrabench%20Academic%20Edition%20(.edu)%20Department%20Inquiry&amp;body=University%20%2F%20Department%3A%0ACourse%20or%20Research%20Lab%3A%0AApproximate%20Seats%20%2F%20OS%3A" class="btn btn-outline btn-sm">Request .edu Academic License</a>
+            <a href="mailto:hello@tectrabench.com?subject=Tectrabench%20Academic%20Edition%20(.edu)%20Department%20Inquiry&amp;body=University%20%2F%20Department%3A%0ACourse%20or%20Research%20Lab%3A%0AApproximate%20Seats%20%2F%20OS%3A" data-cta="card_academic_edu" class="btn btn-outline btn-sm">Request .edu Academic License</a>
           </div>
 
           <div class="tier-card">
@@ -1133,7 +1133,7 @@
                 <li>Includes <code>.gpkg/.gpx/.tbfield</code> field packs &amp; upcoming <strong>Tectrabench Field</strong> (iOS/Android)</li>
               </ul>
             </div>
-            <a href="#pilot" class="btn btn-outline btn-sm">Apply for Pro Explorer Pilot</a>
+            <a href="#pilot" data-cta="card_pro_explorer" class="btn btn-outline btn-sm">Apply for Pro Explorer Pilot</a>
           </div>
 
           <div class="tier-card featured">
@@ -1152,7 +1152,7 @@
                 <li>Hybrid OP+UG MILP LOM, GPU Stochastic DCF &amp; encrypted <code>AES-256-GCM</code> Corporate JV 3D HTML Data Rooms</li>
               </ul>
             </div>
-            <a href="#pilot" class="btn btn-primary btn-sm">Apply for 90-Day Pilot or Enterprise Trial</a>
+            <a href="#pilot" data-cta="card_enterprise_ops" class="btn btn-primary btn-sm">Apply for 90-Day Pilot or Enterprise Trial</a>
           </div>
         </div>
 
@@ -1270,10 +1270,12 @@
             <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
               <a
                 href="mailto:hello@tectrabench.com?subject=Tectrabench%20v3.0%2090-Day%20Design%20Partner%20Pilot&amp;body=Organization%3A%0APrimary%20Commodity%20%2F%20Deposit%20Type%3A%0ACurrent%20GIS%20%2F%20Modeling%20%2F%20Mine-Planning%20Workflow%3A%0ATarget%20Workstation%20OS%20(Windows%20%2F%20macOS%20%2F%20Linux)%3A"
+                data-cta="track_a_pilot_charter"
                 class="btn btn-primary btn-sm"
               >Request 90-Day Pilot Charter</a>
               <a
                 href="mailto:hello@tectrabench.com?subject=MINEXCHANGE%202027%20Denver%20%E2%80%94%20Live%20Offline%20Tectrabench%20v3.0%20Demo&amp;body=Hi%20Tyler%2C%20let%27s%20book%20a%2020-minute%20live%20offline%20laptop%20demo%20in%20Denver%20during%20MINEXCHANGE%202027%20(Feb%2028%20-%20Mar%203)."
+                data-cta="minexchange27_coffee"
                 class="btn btn-outline btn-sm"
               >Book MINEXCHANGE '27 Coffee Demo</a>
             </div>
@@ -1290,9 +1292,10 @@
             <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
               <a
                 href="mailto:hello@tectrabench.com?subject=Tectrabench%20v3.0%20Enterprise%20%2F%20R%26D%20Data%20Trial%20Inquiry&amp;body=Organization%20%2F%20Team%3A%0ATrial%20Focus%20(3D%20Geology%20%26%20Geostats%20%2F%20Feed%20Blending%20%2F%20Pit%20%26%20UG%20LOM%20%2F%20Hyperspectral%20%26%20Geophysics)%3A%0APreferred%20Follow-Up%20Window%3A"
+                data-cta="track_b_enterprise_trial"
                 class="btn btn-primary btn-sm"
               >Propose Enterprise Data Trial</a>
-              <button type="button" id="copy-email-btn" class="btn btn-outline btn-sm">
+              <button type="button" id="copy-email-btn" data-cta="copy_email_hello" class="btn btn-outline btn-sm">
                 Copy hello@tectrabench.com
               </button>
             </div>
@@ -1313,13 +1316,13 @@
         </div>
 
         <div class="footer-links">
-          <a href="https://github.com/Tectrabench" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/Tectrabench" target="_blank" rel="noopener" data-cta="footer_github_org">GitHub</a>
           <a href="#architecture">10-Domain Suite</a>
           <a href="#formats">Open Formats</a>
           <a href="#benchmarks">Numerical Parity</a>
           <a href="#licensing">4-Tier Licensing</a>
           <a href="#roadmap">Roadmap</a>
-          <a href="mailto:hello@tectrabench.com">Contact</a>
+          <a href="mailto:hello@tectrabench.com" data-cta="footer_contact_email">Contact</a>
         </div>
       </div>
 
@@ -1476,8 +1479,78 @@
             </svg>`
         }
       },
-      sightDownloadUrl: "" // Paste Cloudflare R2 signed .msi / .exe URL when ready
+      sightDownloadUrl: "", // Paste Cloudflare R2 signed .msi / .exe URL when ready
+      telemetryEndpoint: "https://tectrabench-telemetry.tectrabench.workers.dev/api/collect"
     };
+
+    // =========================================================================
+    // FIRST-PARTY COOKIELESS TELEMETRY (Zero Cookies, Zero Ad Networks, Zero PII)
+    // =========================================================================
+    const TECTRA_TELEMETRY = (() => {
+      const IGNORE_KEY = "tectra_ignore_owner";
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has("owner_ignore")) {
+          const v = params.get("owner_ignore") === "1" ? "1" : "0";
+          if (v === "1") localStorage.setItem(IGNORE_KEY, "1");
+          else localStorage.removeItem(IGNORE_KEY);
+          params.delete("owner_ignore");
+          const cleanQ = params.toString();
+          history.replaceState(null, "", window.location.pathname + (cleanQ ? "?" + cleanQ : "") + window.location.hash);
+          const toast = document.createElement("div");
+          toast.textContent = v === "1"
+            ? "Owner Browser Mute: ON (your visits on this device are excluded from analytics)"
+            : "Owner Browser Mute: OFF (visits on this device are counted)";
+          toast.style.cssText = "position:fixed;bottom:18px;right:18px;z-index:9999;background:#1B2028;color:#F2F4F7;border:1px solid #D9771E;padding:10px 14px;border-radius:6px;font:600 12px monospace;box-shadow:0 12px 28px rgba(0,0,0,.5);";
+          document.body.appendChild(toast);
+          setTimeout(() => toast.remove(), 3800);
+        }
+      } catch (_) {}
+
+      const qs = new URLSearchParams(window.location.search);
+      const utmSource = qs.get("utm_source") || "";
+      const utmMedium = qs.get("utm_medium") || "";
+      const utmCampaign = qs.get("utm_campaign") || "";
+      const sid = (typeof crypto !== "undefined" && crypto.randomUUID)
+        ? crypto.randomUUID().slice(0, 18)
+        : Math.random().toString(36).slice(2, 14);
+
+      function isOwnerMuted() {
+        try { return localStorage.getItem(IGNORE_KEY) === "1"; } catch (_) { return false; }
+      }
+
+      function send(type, target = "", sec = 0) {
+        if (!TECTRA_CONFIG.telemetryEndpoint || isOwnerMuted()) return;
+        if (window.location.protocol !== "https:" && window.location.hostname !== "localhost") return;
+        const payload = JSON.stringify({
+          type,
+          target,
+          sid,
+          path: window.location.pathname || "/",
+          ref: document.referrer || "",
+          utm_source: utmSource,
+          utm_medium: utmMedium,
+          utm_campaign: utmCampaign,
+          sec
+        });
+        try {
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(TECTRA_CONFIG.telemetryEndpoint, new Blob([payload], { type: "application/json" }));
+          } else {
+            fetch(TECTRA_CONFIG.telemetryEndpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: payload,
+              keepalive: true
+            }).catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      return { send };
+    })();
+
+    TECTRA_TELEMETRY.send("pageview");
 
     // Wire Free Scout download buttons if a direct R2 binary link is configured
     if (TECTRA_CONFIG.sightDownloadUrl) {
@@ -1525,7 +1598,9 @@
         });
         btn.classList.add("active");
         btn.setAttribute("aria-selected", "true");
-        renderTab(btn.getAttribute("data-tab"));
+        const tabKey = btn.getAttribute("data-tab");
+        renderTab(tabKey);
+        TECTRA_TELEMETRY.send("viewport_tab", tabKey);
       });
     });
     renderTab("slicing");
@@ -1542,7 +1617,45 @@
           const cats = (card.getAttribute("data-cat") || "").split(/\s+/);
           card.style.display = (target === "all" || cats.includes(target)) ? "flex" : "none";
         });
+        TECTRA_TELEMETRY.send("domain_filter", target);
       });
+    });
+
+    // CTA Conversion Click Tracking
+    document.querySelectorAll("[data-cta]").forEach((el) => {
+      el.addEventListener("click", () => {
+        TECTRA_TELEMETRY.send("cta_click", el.getAttribute("data-cta") || "");
+      });
+    });
+
+    // Section Scroll Reach Funnel (fires at most once per section per visit)
+    if (typeof IntersectionObserver !== "undefined") {
+      const seenSections = new Set();
+      const secObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.target.id && !seenSections.has(entry.target.id)) {
+            seenSections.add(entry.target.id);
+            TECTRA_TELEMETRY.send("section_view", entry.target.id);
+          }
+        });
+      }, { threshold: 0.25 });
+      document.querySelectorAll("section[id]").forEach((sec) => secObserver.observe(sec));
+    }
+
+    // Active Engaged Read-Time Heartbeat on Tab Hide / Exit
+    let activeStartMs = Date.now();
+    let accumulatedSec = 0;
+    let exitSent = false;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        accumulatedSec += Math.max(0, Math.round((Date.now() - activeStartMs) / 1000));
+        if (!exitSent && accumulatedSec >= 3) {
+          exitSent = true;
+          TECTRA_TELEMETRY.send("engaged_exit", "page", accumulatedSec);
+        }
+      } else {
+        activeStartMs = Date.now();
+      }
     });
 
     // 1-Click Copy Email helper
