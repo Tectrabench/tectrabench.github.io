@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tectrabench — Pure-Rust + wgpu 3D Geological Modeling, Geostatistics &amp; Mine Engineering</title>
   <meta name="description" content="Native, 100% air-gapped 3D geological modeling, sub-blocked resource geostatistics, hyperspectral &amp; geophysical inversion, BLM 43 CFR claim staking, open-pit &amp; underground mine engineering, hydrogeology, short-term feed blending, MILP LOM scheduling, and encrypted 3D data rooms in pure Rust and wgpu." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://tectrabench.com/" />
   <meta name="theme-color" content="#13161B" />
 
   <!-- Open Graph / Social / Enterprise & Accelerator Portal Preview -->
@@ -287,22 +289,21 @@
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
     }
     .viewport-tabs {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       background: var(--bg-code);
       border-bottom: 1px solid var(--border-subtle);
     }
     .vp-tab {
-      flex: 1 1 220px;
       background: transparent;
       border: none;
-      border-bottom: 2px solid transparent;
+      border-bottom: 1px solid var(--border-subtle);
       border-right: 1px solid var(--border-subtle);
       color: var(--text-muted);
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      padding: 14px 16px;
+      padding: 12px 14px;
       text-align: left;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -314,12 +315,12 @@
     .vp-tab.active {
       color: var(--text-primary);
       background: var(--bg-surface);
-      border-bottom-color: var(--accent);
+      box-shadow: inset 0 -2px 0 var(--accent);
     }
     .viewport-stage {
       position: relative;
       aspect-ratio: 16 / 9;
-      max-height: 520px;
+      max-height: 660px;
       width: 100%;
       background: #0D1015;
       display: flex;
@@ -658,12 +659,14 @@
     @media (max-width: 1040px) {
       .nav-links { display: none; }
       .telemetry-strip { grid-template-columns: repeat(2, 1fr); }
+      .viewport-tabs { grid-template-columns: repeat(2, 1fr); }
       .grid-domains { grid-template-columns: 1fr; }
       .grid-3 { grid-template-columns: 1fr; }
       .grid-2 { grid-template-columns: 1fr; }
     }
     @media (max-width: 560px) {
       .telemetry-strip { grid-template-columns: 1fr; }
+      .viewport-tabs { grid-template-columns: 1fr; }
       .hero { padding: 48px 0 36px; }
     }
   </style>
@@ -749,22 +752,34 @@
         <div class="section-tag">// Real-Time GPU Compute &amp; 1/2/4-Quad CAD Rendering</div>
         <h2 class="section-title">Interactive 60+ FPS Subsurface-to-Bench Workflows</h2>
         <p class="section-desc">
-          Engineered from first principles without legacy .NET runtimes, Python sidecars, or cloud round-trips. Switch workflows below to inspect four core GPU pipelines inside Engine v3.0.
+          Engineered from first principles without legacy .NET runtimes, Python sidecars, or cloud round-trips. Switch workflows below to watch eight uncut 60-FPS local-GPU captures inside Engine v3.0.
         </p>
 
         <div class="viewport-shell">
           <div class="viewport-tabs" role="tablist">
             <button class="vp-tab active" role="tab" aria-selected="true" data-tab="slicing">
-              01 // 3D Implicit Geology &amp; Drillholes
+              01 // 3D Implicit Geology &amp; Drillhole QA/QC
             </button>
             <button class="vp-tab" role="tab" aria-selected="false" data-tab="voxels">
-              02 // Sub-Blocked Resource &amp; Feed Blending
+              02 // 2.16M-Voxel Resource &amp; 1.6ms Scrub
             </button>
             <button class="vp-tab" role="tab" aria-selected="false" data-tab="earthworks">
-              03 // Pit, Underground, Dewatering &amp; 4D LOM
+              03 // MineLib 3D Ultimate Pit &amp; CAD DXF
             </button>
             <button class="vp-tab" role="tab" aria-selected="false" data-tab="prospecting">
-              04 // Hyperspectral, 3D Geophys &amp; BLM Plats
+              04 // Cuprite AVIRIS Hyperspectral 3D
+            </button>
+            <button class="vp-tab" role="tab" aria-selected="false" data-tab="lode_claims">
+              05 // BLM Lode Claim Staking &amp; Plats
+            </button>
+            <button class="vp-tab" role="tab" aria-selected="false" data-tab="placer_claims">
+              06 // BLM Placer Aliquot Subdivision
+            </button>
+            <button class="vp-tab" role="tab" aria-selected="false" data-tab="drill_pads">
+              07 // Hillside 3D Drill Pads &amp; 5-Ac NOI
+            </button>
+            <button class="vp-tab" role="tab" aria-selected="false" data-tab="freescout">
+              08 // Air-Gapped Free Scout &amp; Hot-Unlock
             </button>
           </div>
 
@@ -1311,7 +1326,6 @@
       <div class="footer-grid">
         <div class="footer-entity">
           <strong>Bear Peak Holdings LLC d/b/a Tectrabench</strong><br />
-          Registered Office: 19094 E Oberlin Dr, Aurora, CO 80013, USA<br />
           Direct Inquiries &amp; Verification: <a href="mailto:hello@tectrabench.com" style="color:var(--accent);">hello@tectrabench.com</a>
         </div>
 
@@ -1339,10 +1353,10 @@
     const TECTRA_CONFIG = {
       demoVideos: {
         slicing: {
-          youtubeId: "", // e.g. "AbCdEf12345" once uploaded to Tectrabench YouTube
+          youtubeId: "vtEPgVqPWzE",
           mp4Url: "",    // or direct Cloudflare R2 .mp4 URL
-          captionTitle: "01 // 3D Implicit Fault/Horizon Modeling, Minimum-Curvature Drillholes & Oblique Section Corridors",
-          captionStats: "Pipeline: wgpu (DX12 / Metal / Vulkan) • 1/2/4-Quad CAD Viewports • .tbench",
+          captionTitle: "01 // 3D Drillhole QA/QC, Implicit Fold Modeling & 60-FPS Oblique Section Corridors",
+          captionStats: "Pipeline: wgpu (DX12 / Metal / Vulkan) • Strict vs. 1-Click Auto-Heal • < 0.1 ms Scrub",
           hudLeft: "WORKFLOW 01 // 3D IMPLICIT GEOLOGY, FAULT NETWORKS & DRILLHOLE QA/QC",
           hudRight: "wgpu • 60+ FPS • STRUCTURAL UNCERTAINTY",
           svgDiagram: `
@@ -1377,10 +1391,10 @@
             </svg>`
         },
         voxels: {
-          youtubeId: "",
+          youtubeId: "ymUDQfD8RmU",
           mp4Url: "",
-          captionTitle: "02 // 2M+ Sub-Blocked Resource Estimation, Conditional Simulation & Kiln/Mill Feed Blending",
-          captionStats: "OK / IK / MIK / Oxide Co-Kriging / SMU Conditioning / Simulation • Feed Optimization",
+          captionTitle: "02 // 2,160,000-Voxel Multi-Element Block Model Filtering in 1.60 ms (60 FPS) + SHA-256 Audit",
+          captionStats: "Apache Parquet Columnar Grid • 1.49M Triangles in 4 Draw Calls • JORC / NI 43-101 / S-K 1300",
           hudLeft: "WORKFLOW 02 // SUB-BLOCKED RESOURCE & KILN/MILL FEED BLENDER",
           hudRight: "GPU KRIGING & SIMULATION • STOICHIOMETRIC BLENDING",
           svgDiagram: `
@@ -1419,10 +1433,10 @@
             </svg>`
         },
         earthworks: {
-          youtubeId: "",
+          youtubeId: "7R2WFre6TcI",
           mp4Url: "",
-          captionTitle: "03 // Pseudoflow Open-Pit, 3D Underground Stope Optimization, Transient Dewatering & 4D MILP LOM",
-          captionStats: "Slope Stability • 3D Ventilation • Transient Groundwater & Wellfields • Stochastic DCF",
+          captionTitle: "03 // MineLib 3D Ultimate Pit Optimization (1.24 s), Nested λ-Shells & Bilateral CAD DXF Export",
+          captionStats: "Dinic / Pseudoflow Max-Closure • Published Literature Parity • .DXF / .OBJ / .T3 / .GLB",
           hudLeft: "WORKFLOW 03 // HYBRID OP + UG MINE DESIGN, HYDRO & 4D LOM",
           hudRight: "PSEUDOFLOW + MSO + MILP • 4D PLAYBACK",
           svgDiagram: `
@@ -1450,10 +1464,10 @@
             </svg>`
         },
         prospecting: {
-          youtubeId: "",
+          youtubeId: "Zis8yoWtrmQ",
           mp4Url: "",
-          captionTitle: "04 // Zero-Downscaling Hyperspectral Cubes, 3D Geophysical Inversions & BLM 1\"=500' Plats",
-          captionStats: "AVIRIS / EMIT / ASTER / Sentinel-2 • 3D Mag/Grav/DC-IP/AEM • 43 CFR § 3832/3833 Plats",
+          captionTitle: "04 // Zero-Downscaling Cuprite, NV AVIRIS Hyperspectral Alteration Mapping on 3D USGS 3DEP DEM",
+          captionStats: "100% Native Pixels • USGS splib07a 5-Zone Drape • Two-Layer SHA-256 Parity Manifest",
           hudLeft: "WORKFLOW 04 // REMOTE SENSING, 3D GEOPHYSICS & CADASTRAL CLAIMS",
           hudRight: "ZERO DOWNSCALING • EXPLAINABLE ML • 1\"=500' PDF",
           svgDiagram: `
@@ -1477,6 +1491,42 @@
               <text x="580" y="348" fill="#3FB950" font-family="monospace" font-size="11.5">BLM Tie-Line : Closest Monument &rarr; PLSS Corner</text>
               <text x="145" y="458" fill="#8B96A5" font-family="monospace" font-size="12">Metallic &amp; Industrial Systems • 3D Mag/Grav/DC-IP/AEM Inversions • 1&Prime;=500&prime; Statutory Claim Packages</text>
             </svg>`
+        },
+        lode_claims: {
+          youtubeId: "s4XdrMAQSa4",
+          mp4Url: "",
+          captionTitle: "05 // Survey-Grade BLM Lode Claim Staking (43 CFR § 3832/3833), Live PLSS Tie-Lines & 1\"=500' Plats",
+          captionStats: "1500' × 600' Lode Grids • Federal CADNSDI PLSS & Land-Status Overlay • Zero-Logo Statutory Packets",
+          hudLeft: "WORKFLOW 05 // BLM LODE CLAIM STAKING & STATUTORY FILINGS",
+          hudRight: "43 CFR § 3832/3833 • 1\"=500' VECTOR PDF",
+          svgDiagram: ""
+        },
+        placer_claims: {
+          youtubeId: "OhHjMdhR_40",
+          mp4Url: "",
+          captionTitle: "06 // BLM Placer Claim Staking (43 CFR § 3832.22): Live 1/4-1/4 PLSS Aliquot Subdivision & Filing",
+          captionStats: "40 / 20 / 10-Ac Aliquot Subdivision • Single-Monument Corner Picker • Statutory Plat & Notices",
+          hudLeft: "WORKFLOW 06 // PLSS ALIQUOT PLACER SUBDIVISION",
+          hudRight: "43 CFR § 3832.22 • CADNSDI STREAMING",
+          svgDiagram: ""
+        },
+        drill_pads: {
+          youtubeId: "2oscAb1-Ebo",
+          mp4Url: "",
+          captionTitle: "07 // Hillside 3D Full-Bench Drill-Pad Earthworks, Live BLM 5.0-Acre NOI Budget & 3D Fan Targeting",
+          captionStats: "Zero-Fill Rig Bench Prism • 43 CFR § 3809.21 5.00-Ac Meter • Translucent 3D Subsurface Inspection",
+          hudLeft: "WORKFLOW 07 // HILLSIDE 3D DRILL PADS & FAN TARGETING",
+          hudRight: "43 CFR § 3809.21 • FULL-BENCH BCY",
+          svgDiagram: ""
+        },
+        freescout: {
+          youtubeId: "bVHF9zhXW4M",
+          mp4Url: "",
+          captionTitle: "08 // 100% Air-Gapped $0 Free Scout 3D .tbench Viewer & Sub-5ms Offline Ed25519 .tblic Hot-Unlock",
+          captionStats: "0 Bytes Outbound • 60-FPS Data-Room Inspection • Drag-and-Drop Cryptographic License Activation",
+          hudLeft: "WORKFLOW 08 // AIR-GAPPED FREE SCOUT & ED25519 HOT-UNLOCK",
+          hudRight: "0 B OUTBOUND • < 5 MS VERIFY",
+          svgDiagram: ""
         }
       },
       sightDownloadUrl: "", // Paste Cloudflare R2 signed .msi / .exe URL when ready
@@ -1625,7 +1675,8 @@
       capStatsEl.textContent = item.captionStats;
 
       if (item.youtubeId) {
-        stageEl.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.youtubeId)}?rel=0&modestbranding=1" title="${item.captionTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        const safeTitle = String(item.captionTitle || "Tectrabench Workflow Demo").replace(/"/g, "&quot;");
+        stageEl.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.youtubeId)}?rel=0&modestbranding=1" title="${safeTitle}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
       } else if (item.mp4Url) {
         stageEl.innerHTML = `<video src="${item.mp4Url}" controls playsinline preload="metadata"></video>`;
       } else {
