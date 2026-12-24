@@ -1083,6 +1083,12 @@
             </tbody>
           </table>
         </div>
+
+        <div class="hero-actions" style="margin-top: 22px;">
+          <a id="parity-pdf-btn" href="https://downloads.tectrabench.com/releases/v3.6.0/TECTRABENCH_NUMERICAL_PARITY_APPENDIX.pdf" target="_blank" rel="noopener" data-cta="download_parity_pdf" class="btn btn-primary btn-sm">Download 15-Domain Numerical Parity Report (PDF)</a>
+          <a id="parity-audit-btn" href="https://downloads.tectrabench.com/releases/v3.6.0/TECTRABENCH_NUMERICAL_PARITY_APPENDIX.audit.json" target="_blank" rel="noopener" data-cta="download_parity_audit_json" class="btn btn-outline btn-sm">SHA-256 Audit Seal (.audit.json)</a>
+          <a id="showcase-bench-btn" href="https://downloads.tectrabench.com/showcase/Goodsprings_District_Showcase.tbench" data-cta="download_showcase_tbench" class="btn btn-outline btn-sm">Download Sample Goodsprings 3D Deposit (.tbench &bull; 31.3 MiB)</a>
+        </div>
       </div>
     </section>
 
@@ -1111,7 +1117,16 @@
                 <li>Pairs with zero-install encrypted <code>.html</code> 3D Data Rooms for frictionless executive, JV partner, client &amp; regulator review</li>
               </ul>
             </div>
-            <a id="sight-card-btn" href="#pilot" data-cta="card_free_scout" class="btn btn-outline btn-sm">Request Free Scout Early-Access Build</a>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <a id="sight-card-btn" href="https://downloads.tectrabench.com/releases/v3.6.0/Tectrabench_3.6.0_x64-setup.exe" data-cta="card_free_scout" class="btn btn-primary btn-sm">Download Tectrabench Free Scout (Windows x64)</a>
+              <div style="font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 10px;">
+                <a id="sight-msi-link" href="https://downloads.tectrabench.com/releases/v3.6.0/Tectrabench_3.6.0_x64_en-US.msi" data-cta="download_windows_msi" style="color: var(--text-secondary); text-decoration: underline;">Enterprise .MSI</a>
+                <span>&bull;</span>
+                <a id="sight-showcase-link" href="https://downloads.tectrabench.com/showcase/Goodsprings_District_Showcase.tbench" data-cta="card_download_showcase" style="color: var(--text-secondary); text-decoration: underline;">Sample .tbench (31.3 MiB)</a>
+                <span>&bull;</span>
+                <a id="sight-sha256-link" href="https://downloads.tectrabench.com/releases/v3.6.0/SHA256SUMS.txt" target="_blank" rel="noopener" data-cta="download_sha256sums" style="color: var(--text-secondary); text-decoration: underline;">SHA256SUMS.txt</a>
+              </div>
+            </div>
           </div>
 
           <div class="tier-card">
@@ -1529,7 +1544,12 @@
           svgDiagram: ""
         }
       },
-      sightDownloadUrl: "", // Paste Cloudflare R2 signed .msi / .exe URL when ready
+      sightDownloadUrl: "https://downloads.tectrabench.com/releases/v3.6.0/Tectrabench_3.6.0_x64-setup.exe",
+      msiDownloadUrl: "https://downloads.tectrabench.com/releases/v3.6.0/Tectrabench_3.6.0_x64_en-US.msi",
+      showcaseTbenchUrl: "https://downloads.tectrabench.com/showcase/Goodsprings_District_Showcase.tbench",
+      parityAppendixPdfUrl: "https://downloads.tectrabench.com/releases/v3.6.0/TECTRABENCH_NUMERICAL_PARITY_APPENDIX.pdf",
+      parityAuditJsonUrl: "https://downloads.tectrabench.com/releases/v3.6.0/TECTRABENCH_NUMERICAL_PARITY_APPENDIX.audit.json",
+      sha256SumsUrl: "https://downloads.tectrabench.com/releases/v3.6.0/SHA256SUMS.txt",
       pulseEndpoint: "https://tectra-edge.tectrabench.workers.dev/v1/pulse",
       pulseGifEndpoint: "https://tectra-edge.tectrabench.workers.dev/v1/pulse.gif"
     };
