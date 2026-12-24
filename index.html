@@ -1619,7 +1619,7 @@
         } catch (_) {}
       }
 
-      function send(type, target = "", sec = 0, isPageExit = false) {
+      function send(type, target = "", sec = 0) {
         if (!TECTRA_CONFIG.pulseEndpoint || isOwnerMuted()) return;
         if (window.location.protocol !== "https:" && window.location.hostname !== "localhost") return;
         const evt = {
@@ -1634,15 +1634,6 @@
           sec
         };
         const payload = JSON.stringify(evt);
-        if (isPageExit) {
-          try {
-            if (navigator.sendBeacon && navigator.sendBeacon(TECTRA_CONFIG.pulseEndpoint, payload)) {
-              return;
-            }
-          } catch (_) {}
-          sendGifFallback(evt);
-          return;
-        }
         try {
           if (typeof fetch === "function") {
             fetch(TECTRA_CONFIG.pulseEndpoint, {
@@ -1762,27 +1753,61 @@
       document.querySelectorAll("section[id]").forEach((sec) => secObserver.observe(sec));
     }
 
-    // Active Engaged Read-Time Heartbeat on Tab Hide / Pagehide (iOS Safari + Desktop)
-    let activeStartMs = Date.now();
-    let accumulatedSec = 0;
-    let exitSent = false;
-    function flushEngagedExit() {
-      if (exitSent) return;
-      const totalSec = accumulatedSec + Math.max(0, Math.round((Date.now() - activeStartMs) / 1000));
-      if (totalSec >= 3) {
-        exitSent = true;
-        TECTRA_PULSE.send("engaged_exit", "page", totalSec, true);
+    // Active Engaged Read & Video-Watch Time Tracker (15s cumulative heartbeat + tab-hide/exit flush)
+    let lastActivityMs = Date.now();
+    let lastTickMs = Date.now();
+    let engagedMs = 0;
+    let lastReportedSec = 0;
+    const IDLE_CUTOFF_MS = 90000;
+
+    function markUserActive() {
+      lastActivityMs = Date.now();
+    }
+    ["pointerdown", "mousemove", "keydown", "touchstart", "focus"].forEach((ev) => {
+      window.addEventListener(ev, markUserActive, { passive: true });
+    });
+    window.addEventListener("scroll", markUserActive, { passive: true });
+
+    function isWatchingEmbeddedVideo() {
+      const ae = document.activeElement;
+      return Boolean(ae && ae.tagName === "IFRAME");
+    }
+
+    function advanceEngagedClock() {
+      const now = Date.now();
+      const dt = Math.max(0, Math.min(5000, now - lastTickMs));
+      lastTickMs = now;
+      if (document.visibilityState === "visible") {
+        if ((now - lastActivityMs) < IDLE_CUTOFF_MS || isWatchingEmbeddedVideo()) {
+          engagedMs += dt;
+        }
       }
     }
+
+    function reportEngagedTime(forceImmediate) {
+      advanceEngagedClock();
+      const totalSec = Math.min(7200, Math.round(engagedMs / 1000));
+      if (totalSec < 3 || totalSec <= lastReportedSec) return;
+      if (forceImmediate || lastReportedSec === 0 && totalSec >= 5 || (totalSec - lastReportedSec) >= 15) {
+        lastReportedSec = totalSec;
+        TECTRA_PULSE.send("engaged_exit", "page", totalSec);
+      }
+    }
+
+    setInterval(() => {
+      reportEngagedTime(false);
+    }, 1000);
+
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
-        flushEngagedExit();
-        accumulatedSec += Math.max(0, Math.round((Date.now() - activeStartMs) / 1000));
+        reportEngagedTime(true);
       } else {
-        activeStartMs = Date.now();
+        lastTickMs = Date.now();
+        lastActivityMs = Date.now();
       }
     });
-    window.addEventListener("pagehide", flushEngagedExit);
+    window.addEventListener("pagehide", () => reportEngagedTime(true));
+    window.addEventListener("beforeunload", () => reportEngagedTime(true));
 
     // 1-Click Copy Email helper
     const copyBtn = document.getElementById("copy-email-btn");
